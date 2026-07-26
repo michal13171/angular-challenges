@@ -13,7 +13,7 @@ interface MyFormModel {
   name: string;
   lastname: string;
   note: string;
-  age: number;
+  age: number | null;
 }
 
 @Component({
@@ -80,9 +80,11 @@ interface MyFormModel {
                 @for (error of formData.age().errors(); track error) {
                   @if (error.kind === 'min') {
                     <span>Age is too low.</span>
+                    {{ error.message }}
                   }
                   @if (error.kind === 'max') {
                     <span>Age is too high.</span>
+                    {{ error.message }}
                   }
                 }
               </p>
@@ -141,7 +143,7 @@ export class AppComponent {
     name: '',
     lastname: '',
     note: '',
-    age: 1,
+    age: null,
   };
 
   formState = signal<MyFormModel>(this.user);
@@ -149,9 +151,15 @@ export class AppComponent {
   formData = form(
     this.formState,
     (schemaPath) => {
-      required(schemaPath.name);
-      min(schemaPath.age, 1);
-      max(schemaPath.age, 99);
+      required(schemaPath.name, {
+        message: `Name is required`,
+      });
+      min(schemaPath.age, 1, {
+        message: `Age must be at least 1`,
+      });
+      max(schemaPath.age, 99, {
+        message: `Age must be at most 99`,
+      });
     },
     {
       submission: {
